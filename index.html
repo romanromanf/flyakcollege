@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Авторизація студентів</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    background: rgba(0,0,0,0.7);
+    padding: 30px;
+    border-radius: 15px;
+    width: 320px;
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #00c6ff;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0072ff;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Авторизація студента</h2>
+
+    <form id="loginForm">
+        <input type="text" id="username" placeholder="Логін" required>
+        <input type="password" id="password" placeholder="Пароль" required>
+
+        <div>
+            <span id="captchaText"></span>
+            <input type="text" id="captchaInput" placeholder="Введіть CAPTCHA">
+        </div>
+
+        <button type="submit">Увійти</button>
+    </form>
+
+    <div id="twoFA" class="hidden">
+        <h3>Введіть 2FA код</h3>
+        <input type="text" id="twoFACode">
+        <button onclick="verify2FA()">Підтвердити</button>
+    </div>
+
+    <p id="message"></p>
+
+    <h3>Історія входів</h3>
+    <ul id="logList"></ul>
+</div>
+
+<script>
+let attempts = 0;
+let generated2FA = "";
+let captcha = "";
+
+// CAPTCHA
+function generateCaptcha() {
+    captcha = Math.random().toString(36).substring(2, 7);
+    document.getElementById("captchaText").innerText = captcha;
+}
+generateCaptcha();
+
+// 2FA
+function generate2FA() {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+// IP (демо)
+function getIP() {
+    return "192.168.0." + Math.floor(Math.random() * 255);
+}
+
+// Країна (демо)
+function getCountry() {
+    return "Україна";
+}
+
+// Браузер
+function getBrowser() {
+    return navigator.userAgent;
+}
+
+// Логування
+function logAttempt(status) {
+    let log = document.createElement("li");
+    log.innerText = `${new Date().toLocaleString()} | ${status} | IP: ${getIP()} | ${getCountry()}`;
+    document.getElementById("logList").appendChild(log);
+}
+
+// Авторизація
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let password = document.getElementById("password").value;
+    let captchaInput = document.getElementById("captchaInput").value;
+
+    if (attempts >= 5) {
+        document.getElementById("message").innerText = "Акаунт заблоковано!";
+        return;
+    }
+
+    // CAPTCHA
+    if (captchaInput !== captcha) {
+        document.getElementById("message").innerText = "Невірна CAPTCHA";
+        generateCaptcha();
+        return;
+    }
+
+    // складність пароля
+    if (password.length < 6) {
+        document.getElementById("message").innerText = "Пароль занадто простий!";
+        return;
+    }
+
+    // демо пароль
+    if (password === "123456") {
+        generated2FA = generate2FA();
+        alert("Ваш 2FA код: " + generated2FA);
+
+        document.getElementById("twoFA").classList.remove("hidden");
+        logAttempt("Очікування 2FA");
+    } else {
+        attempts++;
+        document.getElementById("message").innerText = "Невірний пароль!";
+        logAttempt("Невдала спроба");
+
+        if (attempts >= 5) {
+            document.getElementById("message").innerText = "Акаунт заблоковано!";
+        }
+    }
+});
+
+// Перевірка 2FA
+function verify2FA() {
+    let code = document.getElementById("twoFACode").value;
+
+    if (code === generated2FA) {
+        document.getElementById("message").innerText = "Успішний вхід!";
+        logAttempt("Успішний вхід");
+    } else {
+        document.getElementById("message").innerText = "Невірний 2FA код!";
+        logAttempt("Помилка 2FA");
+    }
+}
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Головна</title>
+</head>
+<body style="font-family: Arial; text-align:center; margin-top:100px;">
+
+<h1>Вітаю 🎉</h1>
+<p>Ти успішно увійшов у систему</p>
+
+<button onclick="logout()">Вийти</button>
+
+<script>
+function logout() {
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
